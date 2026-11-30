@@ -13,7 +13,7 @@ const uf=c=>{if(typeof CID!=="undefined"&&CID[c]&&CID[c].uf)return CID[c].uf;ret
 const CDN={cac:"CD Cacoal",cui:"CD Cuiabá"},CDC={cac:"Cacoal",cui:"Cuiabá"};
 function extras(){return (S.lg&&S.lg.cdx||[])}
 function syncCD(){extras().forEach(c=>{const k="x"+c.cid;CDN[k]="CD "+c.cid;CDC[k]=c.cid;if(S.lg&&S.lg.cd&&!S.lg.cd[k])S.lg.cd[k]=[]})}
-const reg=l=>{const u=uf(l.cid);let k=u==="MT"?"cui":"cac",d=km(l.cid,CDC[k]);extras().forEach(c=>{const e=km(l.cid,c.cid);if(e<=450&&e<d){d=e;k="x"+c.cid}});return k};
+const reg=l=>{const u=uf(l.cid);let k=u==="MT"?"cui":"cac",d=km(l.cid,CDC[k]);if(S.lg&&S.lg.v72todos)return k;return k};
 const hm=t=>new Date(t).toLocaleString("pt-BR",{day:"2-digit",month:"2-digit",hour:"2-digit",minute:"2-digit"});
 const hh=t=>new Date(t).toLocaleTimeString("pt-BR",{hour:"2-digit",minute:"2-digit"});
 const dia=t=>new Date(t).toLocaleDateString("pt-BR");
@@ -44,7 +44,7 @@ function ordem(ini,lista,cidDe){const out=[],rest=lista.slice();let cur=ini;whil
 function monta(stops,ini){let t=S.simMs,cur=ini;return stops.map(s=>{const d=km(cur,s.cid);t+=hrs(d)*H;const o=Object.assign({},s,{c:s.cid,t,km:d});t+=(s.par||.6)*H;cur=s.cid;return o})}
 function saiColeta(){const g=G();syncCD();if(!g.fila.length)return;const h=new Date(S.simMs).getHours();if(h<6||h>16)return;
  const lv=livres().sort((a,b)=>(b.cap||0)-(a.cap||0));const velho=Math.min(...g.fila.map(p=>p.desde||S.simMs));
- if(!lv.length){if(S.simMs-velho>2*D){g.fila.splice(0).forEach(p=>{p.chega=S.simMs+D;p.v24=1;p.v38d=1;S.compras.push(p)});H_("⚠️ Sem caminhão livre há 2 dias: fornecedores vão entregar direto nas lojas")}return}
+ if(!lv.length){if(S.lg&&S.lg.terc&&S.simMs-velho>2*D){g.fila.splice(0).forEach(p=>{p.chega=S.simMs+D;p.v24=1;p.v38d=1;S.compras.push(p)});H_("⚠️ Sem caminhão livre há 2 dias: fornecedores vão entregar direto nas lojas")}return}
  if(g.fila.length<2&&S.simMs-velho<3*H)return;
  const v=lv[0],b=base(),carga=g.fila.splice(0);const forns=ordem(b,[...new Set(carga.map(p=>p.forn))],cidF);
  const st=forns.map(f=>({tipo:"forn",nome:f,cid:cidF(f),par:1}));
@@ -56,7 +56,7 @@ function saiColeta(){const g=G();syncCD();if(!g.fila.length)return;const h=new D
  const r={id:S.nid++,k:"coleta",v:v.id,carga,par:monta(st,b),i:0,c:"coleta nos fornecedores"};g.rotas.push(r);v.status="Coleta";
  H_(`🚛 ${v.mod} ${v.placa} saiu de ${b} para coletar ${carga.length} pedido(s) (${R$(carga.reduce((a,p)=>a+(p.tot||0),0))}): ${forns.join(" → ")}${acre.length?" → Acre direto":""}`)}
 function saiDist(cd){const g=G(),q=g.cd[cd];if(!q.length)return;const h=new Date(S.simMs).getHours();if(h<6||h>16)return;
- const lv=livres().sort((a,b)=>(a.cap||0)-(b.cap||0));if(!lv.length){const velho=Math.min(...q.map(p=>p.noCD||S.simMs));if(S.simMs-velho>2*D){q.splice(0).forEach(p=>{p.chega=S.simMs+6*H;p.v24=1;p.v38d=1;S.compras.push(p)});H_(`⚠️ ${CDN[cd]} sem caminhão livre há 2 dias: transportadora terceirizada vai entregar`)}return}
+ const lv=livres().sort((a,b)=>(a.cap||0)-(b.cap||0));if(!lv.length){const velho=Math.min(...q.map(p=>p.noCD||S.simMs));if(S.lg&&S.lg.terc&&S.simMs-velho>2*D){q.splice(0).forEach(p=>{p.chega=S.simMs+6*H;p.v24=1;p.v38d=1;S.compras.push(p)});H_(`⚠️ ${CDN[cd]} sem caminhão livre há 2 dias: transportadora terceirizada vai entregar`)}return}
  const v=lv.find(x=>x.tipo==="rigido"||x.tipo==="pickup")||lv[0],b=base(),carga=q.splice(0);const st=[];
  if(cd!=="cac")st.push({tipo:"pega",nome:CDN[cd]+" (carregar)",cid:CDC[cd],par:1.5});
  const ls=[...new Set(carga.map(p=>p.loja))].map(i=>S.lojas[i]).filter(Boolean);ordem(CDC[cd],ls,l=>l.cid).forEach(l=>st.push({tipo:"loja",loja:l.id,nome:nl(l.id),cid:l.cid,par:.6}));
